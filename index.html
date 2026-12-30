@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-1: #07070c;
@@ -238,9 +237,9 @@
 
     .room-status-title {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--green);
     }
 
     .btn-row {
@@ -516,7 +515,7 @@
     <div class="header">
       <div class="moon-icon">🌕</div>
       <h1>MA SÓI</h1>
-      <p class="subtitle">Đêm Trăng Máu • Vào thẳng phòng bằng Tên (25 Vai Trò)</p>
+      <p class="subtitle">Đêm Trăng Máu • Firebase Realtime (25 Vai Trò)</p>
     </div>
 
     <!-- MÀN HÌNH CHÍNH (KHÔNG CẦN MÃ PHÒNG) -->
@@ -530,9 +529,9 @@
 
       <div class="divider">Dành cho Quản trò</div>
 
-      <button id="btn-create" class="btn-primary btn-block">👑 Mở phòng (Làm Quản trò)</button>
+      <button id="btn-create" class="btn-primary btn-block">👑 Vào bảng điều khiển Quản trò</button>
 
-      <p id="home-status" class="status-bar">Chỉ cần nhập tên rồi bấm Vào phòng. (Khuyên dùng Chrome / Safari)</p>
+      <p id="home-status" class="status-bar ok">Sẵn sàng kết nối trên mọi mạng (Wi-Fi / 4G / 5G).</p>
     </div>
 
     <!-- MÀN HÌNH QUẢN TRÒ -->
@@ -540,8 +539,8 @@
       <div class="card">
         <div class="room-top">
           <div>
-            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">TRẠNG THÁI PHÒNG</div>
-            <div class="room-status-title">🟢 Đang mở cửa (Không cần mã)</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">TRẠNG THÁI SERVER</div>
+            <div class="room-status-title">🟢 Firebase Realtime Đã Kết Nối</div>
           </div>
           <div class="btn-row">
             <button id="btn-copy-link" class="btn-secondary btn-sm">🔗 Copy link gửi bạn bè</button>
@@ -553,7 +552,8 @@
           <button id="btn-toggle-roles" class="btn-secondary btn-sm">👁️ Ẩn / Hiện vai trò</button>
           <button id="btn-show-config" class="btn-secondary btn-sm hidden">⚙️ Mở lại cấu hình bài</button>
           <button id="btn-reset-game" class="btn-gold btn-sm">🔄 Reset ván mới</button>
-          <button id="btn-leave-host" class="btn-danger btn-sm">Đóng phòng</button>
+          <button id="btn-clear-players" class="btn-danger btn-sm">🗑️ Xóa hết người chơi</button>
+          <button id="btn-leave-host" class="btn-secondary btn-sm">Thoát</button>
         </div>
       </div>
 
@@ -623,7 +623,7 @@
       <div id="player-wait" class="card" style="text-align:center;padding:30px 16px;">
         <div style="font-size:2rem;margin-bottom:8px;">⏳</div>
         <p id="player-wait-title" style="font-weight:600;">Đã vào phòng thành công!</p>
-        <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Đang chờ Quản trò chia bài... (Giữ sáng màn hình)</p>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Đang chờ Quản trò chia bài... (Sẽ tự hiện ngay khi chia)</p>
       </div>
 
       <div id="player-card-area" class="hidden">
@@ -668,18 +668,8 @@
   </div>
 
   <script>
-    // ID phòng cố định để mọi người chỉ cần nhập tên là vào thẳng
-    const FIXED_ROOM_ID = 'MASOI-CORNY12-GLOBAL-HOST';
-
-    const PEER_CONFIG = {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' }
-        ]
-      }
-    };
+    // Link Firebase Realtime Database của bạn
+    const DB_URL = 'https://test-3645e-default-rtdb.asia-southeast1.firebasedatabase.app/masoi_room';
 
     const ROLES = [
       // Phe Ma Sói (5)
@@ -720,15 +710,17 @@
 
     const STATUS_TAGS = ['Bị cắn', 'Tẩm xăng', 'Cặp đôi', 'Mất vote'];
 
-    let peer = null;
-    let hostConn = null;
-    let players = [];
+    let playersMap = {}; // { id: { name, roleId, alive, tags } }
+    let myPlayerId = localStorage.getItem('masoi_uid') || ('p_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('masoi_uid', myPlayerId);
+    let myRoleId = null;
     let roleCounts = {};
     let showRoles = true;
     let isDay = false;
     let timerSec = 60;
     let timerInterval = null;
     let currentFilter = 'all';
+    let pollTimer = null;
 
     ROLES.forEach(r => roleCounts[r.id] = 0);
     roleCounts['soi'] = 2; roleCounts['dan'] = 3; roleCounts['tien_tri'] = 1; roleCounts['bao_ve'] = 1;
@@ -748,121 +740,126 @@
       $(id).classList.remove('hidden');
     }
 
-    // ===== HOST (MỞ PHÒNG) =====
-    $('btn-create').onclick = () => {
-      if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
-      $('btn-create').disabled = true;
-      setStatus('Đang mở phòng cho cả nhóm...');
+    // ===== FIREBASE REST HELPERS =====
+    async function fbGet(path = '') {
+      const res = await fetch(`${DB_URL}${path}.json`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
 
-      peer = new Peer(FIXED_ROOM_ID, PEER_CONFIG);
-      peer.on('open', () => {
-        $('btn-create').disabled = false;
+    async function fbPut(path, data) {
+      const res = await fetch(`${DB_URL}${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function fbPatch(path, data) {
+      const res = await fetch(`${DB_URL}${path}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function fbDelete(path) {
+      const res = await fetch(`${DB_URL}${path}.json`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    // ===== HOST =====
+    $('btn-create').onclick = async () => {
+      $('btn-create').disabled = true;
+      setStatus('Đang kết nối tới Firebase...');
+      try {
+        const data = await fbGet('/phase');
+        isDay = !!data?.isDay;
+        document.body.classList.toggle('day-mode', isDay);
+        $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
         showScreen('screen-host');
         renderRoleConfig();
-        renderHostPlayers();
-      });
-      peer.on('error', err => {
+        await syncHost();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(syncHost, 2000);
+      } catch (e) {
+        setStatus('Lỗi kết nối Firebase: ' + e.message + '. Kiểm tra lại Rules (test mode)!', 'error');
+      } finally {
         $('btn-create').disabled = false;
-        if (err.type === 'unavailable-id') {
-          setStatus('Đang có 1 Quản trò khác mở phòng rồi! (Hoặc vừa đóng, đợi 10 giây rồi thử lại)', 'error');
-        } else {
-          setStatus('Lỗi mở phòng: ' + err.type, 'error');
-        }
-      });
-      peer.on('disconnected', () => {
-        try { peer.reconnect(); } catch (e) {}
-      });
-      peer.on('connection', conn => {
-        conn.on('data', data => {
-          if (data.type === 'join') {
-            const exists = players.find(p => p.id === conn.peer);
-            if (!exists) {
-              players.push({ id: conn.peer, name: data.name, conn, roleId: null, alive: true, tags: [] });
-            } else {
-              exists.conn = conn;
-              exists.name = data.name;
-            }
-            conn.send({ type: 'phase', isDay });
-            const p = players.find(x => x.id === conn.peer);
-            if (p && p.roleId) conn.send({ type: 'role', roleId: p.roleId });
-            else conn.send({ type: 'reset' });
-            renderHostPlayers();
-            updateSummary();
-          }
-        });
-        conn.on('close', () => renderHostPlayers());
-      });
+      }
     };
 
-    // ===== PLAYER (NHẬP TÊN LÀ VÀO) =====
-    $('btn-join').onclick = () => {
-      if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
+    async function syncHost() {
+      try {
+        const data = await fbGet('/players');
+        playersMap = data || {};
+        renderHostPlayers();
+      } catch (e) {}
+    }
+
+    // ===== PLAYER =====
+    $('btn-join').onclick = async () => {
       const name = $('input-name').value.trim();
       if (!name) return setStatus('Vui lòng nhập tên hiển thị của bạn!', 'error');
-
       $('btn-join').disabled = true;
-      setStatus('Đang kết nối tới Quản trò...');
-
-      peer = new Peer(PEER_CONFIG);
-      const timeout = setTimeout(() => {
-        if ($('screen-player').classList.contains('hidden')) {
-          $('btn-join').disabled = false;
-          setStatus('Không tìm thấy phòng! Hãy chắc chắn Quản trò đang mở trang web.', 'error');
-        }
-      }, 15000);
-
-      peer.on('open', () => {
-        hostConn = peer.connect(FIXED_ROOM_ID, { reliable: true, serialization: 'json' });
-        hostConn.on('open', () => {
-          clearTimeout(timeout);
-          $('btn-join').disabled = false;
-          hostConn.send({ type: 'join', name });
-          $('player-my-name').textContent = name;
-          showScreen('screen-player');
+      setStatus('Đang vào phòng...');
+      try {
+        await fbPatch(`/players/${myPlayerId}`, {
+          name,
+          alive: true
         });
-        hostConn.on('data', data => {
-          if (data.type === 'role') {
-            const r = getRole(data.roleId);
-            if (!r) return;
-            $('player-wait').classList.add('hidden');
-            $('player-card-area').classList.remove('hidden');
-            $('flip-card').classList.remove('flipped');
-            const t = TEAM_INFO[r.team];
-            $('flip-front').className = 'flip-face flip-front ' + t.front;
-            $('p-role-icon').textContent = r.icon;
-            $('p-role-name').textContent = r.name;
-            $('p-role-team').textContent = t.label;
-            $('p-role-desc').textContent = r.desc;
-          }
-          if (data.type === 'reset') {
+        $('player-my-name').textContent = name;
+        showScreen('screen-player');
+        await syncPlayer();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(syncPlayer, 2000);
+      } catch (e) {
+        setStatus('Lỗi vào phòng: ' + e.message, 'error');
+      } finally {
+        $('btn-join').disabled = false;
+      }
+    };
+
+    async function syncPlayer() {
+      try {
+        const [me, phase] = await Promise.all([
+          fbGet(`/players/${myPlayerId}`),
+          fbGet('/phase')
+        ]);
+        if (phase) {
+          isDay = !!phase.isDay;
+          document.body.classList.toggle('day-mode', isDay);
+          $('player-phase-badge').textContent = isDay ? '☀️ Ban Ngày' : '🌙 Ban Đêm';
+        }
+        const roleId = me?.roleId || null;
+        if (roleId !== myRoleId) {
+          myRoleId = roleId;
+          if (!myRoleId) {
             $('player-card-area').classList.add('hidden');
             $('player-wait').classList.remove('hidden');
-            $('player-wait-title').textContent = 'Ván mới đã bắt đầu!';
+            $('player-wait-title').textContent = 'Đang chờ Quản trò chia bài...';
             $('flip-card').classList.remove('flipped');
+          } else {
+            const r = getRole(myRoleId);
+            if (r) {
+              $('player-wait').classList.add('hidden');
+              $('player-card-area').classList.remove('hidden');
+              $('flip-card').classList.remove('flipped');
+              const t = TEAM_INFO[r.team];
+              $('flip-front').className = 'flip-face flip-front ' + t.front;
+              $('p-role-icon').textContent = r.icon;
+              $('p-role-name').textContent = r.name;
+              $('p-role-team').textContent = t.label;
+              $('p-role-desc').textContent = r.desc;
+            }
           }
-          if (data.type === 'phase') {
-            isDay = data.isDay;
-            document.body.classList.toggle('day-mode', isDay);
-            $('player-phase-badge').textContent = isDay ? '☀️ Ban Ngày' : '🌙 Ban Đêm';
-          }
-        });
-        hostConn.on('error', () => {
-          clearTimeout(timeout);
-          $('btn-join').disabled = false;
-          setStatus('Lỗi kết nối tới Quản trò!', 'error');
-        });
-      });
-
-      peer.on('error', err => {
-        clearTimeout(timeout);
-        $('btn-join').disabled = false;
-        if (err.type === 'peer-unavailable') {
-          setStatus('Quản trò chưa mở phòng! Bảo Quản trò bấm "Mở phòng" trước nhé.', 'error');
-        } else {
-          setStatus('Lỗi kết nối (' + err.type + ').', 'error');
         }
-      });
-    };
+      } catch (e) {}
+    }
 
     $('flip-card').onclick = () => $('flip-card').classList.toggle('flipped');
 
@@ -911,8 +908,9 @@
 
     function updateSummary() {
       const totalCards = Object.values(roleCounts).reduce((a, b) => a + b, 0);
-      $('role-count-summary').textContent = `${totalCards} bài / ${players.length} người`;
-      $('player-count').textContent = players.length;
+      const countPlayers = Object.keys(playersMap).length;
+      $('role-count-summary').textContent = `${totalCards} bài / ${countPlayers} người`;
+      $('player-count').textContent = countPlayers;
     }
 
     function applyPreset(map) {
@@ -925,29 +923,34 @@
     $('preset-chaos').onclick = () => applyPreset({ soi: 2, soi_nguy_nguyen: 1, soi_trang: 1, dan: 3, tien_tri: 1, bao_ve: 1, phu_thuy: 1, tho_san: 1, cupid: 1, ky_si: 1, ke_chan_doi: 1 });
     $('preset-clear').onclick = () => applyPreset({});
 
-    $('btn-deal').onclick = () => {
+    // ===== CHIA BÀI =====
+    $('btn-deal').onclick = async () => {
+      const ids = Object.keys(playersMap);
       const deck = [];
       ROLES.forEach(r => {
         for (let i = 0; i < (roleCounts[r.id] || 0); i++) deck.push(r.id);
       });
-      if (players.length === 0) return alert('Chưa có người chơi nào trong phòng!');
-      if (deck.length !== players.length) return alert(`Số lá bài (${deck.length}) phải bằng số người chơi (${players.length})!`);
+      if (ids.length === 0) return alert('Chưa có người chơi nào trong phòng!');
+      if (deck.length !== ids.length) return alert(`Số lá bài (${deck.length}) phải bằng số người chơi (${ids.length})!`);
+
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      players.forEach((p, idx) => {
-        p.roleId = deck[idx];
-        p.alive = true;
-        p.tags = [];
-        if (p.conn && p.conn.open) p.conn.send({ type: 'role', roleId: p.roleId });
+
+      const updates = {};
+      ids.forEach((id, idx) => {
+        playersMap[id].roleId = deck[idx];
+        playersMap[id].alive = true;
+        playersMap[id].tags = [];
+        updates[id] = playersMap[id];
       });
 
+      await fbPut('/players', updates);
       $('card-role-config').classList.add('hidden');
       $('btn-show-config').classList.remove('hidden');
-
       renderHostPlayers();
-      alert('Đã chia bài xong cho ' + players.length + ' người chơi!');
+      alert('Đã chia bài xong cho ' + ids.length + ' người chơi!');
     };
 
     $('btn-show-config').onclick = () => {
@@ -955,69 +958,100 @@
       $('btn-show-config').classList.add('hidden');
     };
 
-    $('btn-reset-game').onclick = () => {
-      if (!confirm('Bạn muốn reset để chơi ván mới? (Mọi người vẫn ở trong phòng)')) return;
-      players.forEach(p => {
-        p.roleId = null;
-        p.alive = true;
-        p.tags = [];
-        if (p.conn && p.conn.open) p.conn.send({ type: 'reset' });
+    // ===== RESET VÁN MỚI =====
+    $('btn-reset-game').onclick = async () => {
+      if (!confirm('Reset để chơi ván mới? (Mọi người vẫn ở trong phòng)')) return;
+      const updates = {};
+      Object.keys(playersMap).forEach(id => {
+        updates[id] = { name: playersMap[id].name, alive: true, roleId: null, tags: [] };
       });
+      await fbPut('/players', updates);
+      await fbPut('/phase', { isDay: false });
       $('host-notes').value = '';
       isDay = false;
       document.body.classList.remove('day-mode');
       $('btn-toggle-phase').textContent = '🌙 Đang: Đêm';
-      players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay: false }); });
-
       clearInterval(timerInterval); timerInterval = null;
       timerSec = 60; updateTimerUI();
       $('btn-timer-start').textContent = '▶ Chạy';
-
       $('card-role-config').classList.remove('hidden');
       $('btn-show-config').classList.add('hidden');
+      await syncHost();
+    };
 
+    // ===== XÓA HẾT NGƯỜI CHƠI =====
+    $('btn-clear-players').onclick = async () => {
+      if (!confirm('Xóa sạch danh sách người chơi cũ trong phòng?')) return;
+      await fbDelete('/players');
+      playersMap = {};
       renderHostPlayers();
     };
 
+    // ===== RENDER HOST PLAYERS =====
     function renderHostPlayers() {
       const wrap = $('host-players-list');
+      const ids = Object.keys(playersMap);
       updateSummary();
-      if (players.length === 0) {
+      if (ids.length === 0) {
         wrap.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Chưa có người chơi nào vào phòng...</p>';
         return;
       }
       wrap.innerHTML = '';
-      players.forEach((p, idx) => {
+      ids.forEach((id, idx) => {
+        const p = playersMap[id];
+        const tags = Array.isArray(p.tags) ? p.tags : [];
+        const alive = p.alive !== false;
         const r = p.roleId ? getRole(p.roleId) : null;
+
         const row = document.createElement('div');
-        row.className = 'player-row' + (p.alive ? '' : ' dead');
+        row.className = 'player-row' + (alive ? '' : ' dead');
         const badgeHtml = r && showRoles
           ? `<button class="role-badge ${TEAM_INFO[r.team].badge}" data-role="${r.id}">${r.icon} ${r.name}</button>`
           : (r ? `<span class="role-badge badge-villager">Đã ẩn</span>` : `<span style="font-size:0.78rem;color:var(--muted);">Chưa chia</span>`);
         const tagsHtml = STATUS_TAGS.map(t =>
-          `<button class="tag-btn ${p.tags.includes(t) ? 'active' : ''}" data-idx="${idx}" data-tag="${t}">${t}</button>`
+          `<button class="tag-btn ${tags.includes(t) ? 'active' : ''}" data-pid="${id}" data-tag="${t}">${t}</button>`
         ).join('');
+
         row.innerHTML = `
           <div class="player-head">
-            <span class="player-name">${idx + 1}. ${p.name}</span>
+            <span class="player-name">${idx + 1}. ${p.name || 'Ẩn danh'}</span>
             <div class="btn-row">
               ${badgeHtml}
-              <button class="btn-sm ${p.alive ? 'btn-danger' : 'btn-green'}" data-toggle="${idx}">${p.alive ? 'Loại' : 'Hồi sinh'}</button>
+              <button class="btn-sm ${alive ? 'btn-danger' : 'btn-green'}" data-toggle="${id}">${alive ? 'Loại' : 'Hồi sinh'}</button>
+              <button class="btn-sm btn-secondary" data-kick="${id}" title="Xóa khỏi phòng">✕</button>
             </div>
           </div>
           <div class="tags-row">${tagsHtml}</div>
         `;
         wrap.appendChild(row);
       });
+
       wrap.querySelectorAll('[data-toggle]').forEach(btn => {
-        btn.onclick = () => { players[btn.dataset.toggle].alive = !players[btn.dataset.toggle].alive; renderHostPlayers(); };
+        btn.onclick = async () => {
+          const id = btn.dataset.toggle;
+          const next = playersMap[id].alive === false;
+          playersMap[id].alive = next;
+          renderHostPlayers();
+          await fbPatch(`/players/${id}`, { alive: next });
+        };
+      });
+      wrap.querySelectorAll('[data-kick]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.kick;
+          delete playersMap[id];
+          renderHostPlayers();
+          await fbDelete(`/players/${id}`);
+        };
       });
       wrap.querySelectorAll('[data-tag]').forEach(btn => {
-        btn.onclick = () => {
-          const p = players[btn.dataset.idx];
+        btn.onclick = async () => {
+          const id = btn.dataset.pid;
           const t = btn.dataset.tag;
-          p.tags = p.tags.includes(t) ? p.tags.filter(x => x !== t) : [...p.tags, t];
+          const cur = Array.isArray(playersMap[id].tags) ? playersMap[id].tags : [];
+          const next = cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t];
+          playersMap[id].tags = next;
           renderHostPlayers();
+          await fbPatch(`/players/${id}`, { tags: next });
         };
       });
       wrap.querySelectorAll('[data-role]').forEach(btn => {
@@ -1026,18 +1060,21 @@
     }
 
     $('btn-toggle-roles').onclick = () => { showRoles = !showRoles; renderHostPlayers(); };
-    $('btn-toggle-phase').onclick = () => {
+    $('btn-toggle-phase').onclick = async () => {
       isDay = !isDay;
       document.body.classList.toggle('day-mode', isDay);
       $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
-      players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay }); });
+      await fbPut('/phase', { isDay });
     };
     $('btn-copy-link').onclick = () => {
       const link = location.origin + location.pathname;
       navigator.clipboard.writeText(link).then(() => alert('Đã copy link web: ' + link));
     };
     $('btn-leave-host').onclick = () => location.reload();
-    $('btn-leave-player').onclick = () => location.reload();
+    $('btn-leave-player').onclick = async () => {
+      try { await fbDelete(`/players/${myPlayerId}`); } catch (e) {}
+      location.reload();
+    };
 
     function updateTimerUI() {
       const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
