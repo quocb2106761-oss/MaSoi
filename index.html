@@ -142,14 +142,6 @@
       border-color: var(--accent);
     }
 
-    .input-upper {
-      text-transform: uppercase;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-align: center;
-    }
-
     button {
       font-family: 'Montserrat', sans-serif;
       font-weight: 700;
@@ -206,15 +198,6 @@
 
     .btn-block { width: 100%; }
 
-    .join-row {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
-      margin-top: 6px;
-    }
-
-    .join-row input { flex: 1; min-width: 0; }
-
     .divider {
       text-align: center;
       color: var(--muted);
@@ -253,11 +236,10 @@
       flex-wrap: wrap;
     }
 
-    .room-code-box {
+    .room-status-title {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.8rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.18em;
       color: var(--gold);
     }
 
@@ -525,8 +507,6 @@
 
     @media (max-width: 480px) {
       h1 { font-size: 1.65rem; }
-      .join-row { flex-direction: column; }
-      .join-row button { width: 100%; }
       .role-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -536,27 +516,23 @@
     <div class="header">
       <div class="moon-icon">🌕</div>
       <h1>MA SÓI</h1>
-      <p class="subtitle">Đêm Trăng Máu • P2P Online (25 Vai Trò)</p>
+      <p class="subtitle">Đêm Trăng Máu • Vào thẳng phòng bằng Tên (25 Vai Trò)</p>
     </div>
 
-    <!-- MÀN HÌNH CHÍNH -->
+    <!-- MÀN HÌNH CHÍNH (KHÔNG CẦN MÃ PHÒNG) -->
     <div id="screen-home" class="card">
       <label for="input-name">Tên hiển thị của bạn</label>
       <input id="input-name" type="text" placeholder="Ví dụ: Minh Tú, Huy, Lan..." maxlength="20" />
 
       <div style="margin-top: 14px;">
-        <button id="btn-create" class="btn-primary btn-block">👑 Tạo phòng (Quản trò)</button>
+        <button id="btn-join" class="btn-gold btn-block">🐺 Vào phòng chơi ngay</button>
       </div>
 
-      <div class="divider">Hoặc vào phòng</div>
+      <div class="divider">Dành cho Quản trò</div>
 
-      <label for="input-code">Mã phòng (4 ký tự)</label>
-      <div class="join-row">
-        <input id="input-code" class="input-upper" type="text" placeholder="VD: A1B2" maxlength="4" />
-        <button id="btn-join" class="btn-gold">🐺 Vào phòng</button>
-      </div>
+      <button id="btn-create" class="btn-primary btn-block">👑 Mở phòng (Làm Quản trò)</button>
 
-      <p id="home-status" class="status-bar">Mở bằng Chrome (Android) hoặc Safari (iPhone). Tránh mở trực tiếp trong Zalo/Messenger.</p>
+      <p id="home-status" class="status-bar">Chỉ cần nhập tên rồi bấm Vào phòng. (Khuyên dùng Chrome / Safari)</p>
     </div>
 
     <!-- MÀN HÌNH QUẢN TRÒ -->
@@ -564,12 +540,11 @@
       <div class="card">
         <div class="room-top">
           <div>
-            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">MÃ PHÒNG (Gửi bạn bè)</div>
-            <div id="host-room-code" class="room-code-box">----</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">TRẠNG THÁI PHÒNG</div>
+            <div class="room-status-title">🟢 Đang mở cửa (Không cần mã)</div>
           </div>
           <div class="btn-row">
-            <button id="btn-copy-code" class="btn-secondary btn-sm">📋 Copy mã</button>
-            <button id="btn-copy-link" class="btn-secondary btn-sm">🔗 Copy link</button>
+            <button id="btn-copy-link" class="btn-secondary btn-sm">🔗 Copy link gửi bạn bè</button>
             <button id="btn-toggle-phase" class="btn-gold btn-sm">🌙 Đang: Đêm</button>
           </div>
         </div>
@@ -578,7 +553,7 @@
           <button id="btn-toggle-roles" class="btn-secondary btn-sm">👁️ Ẩn / Hiện vai trò</button>
           <button id="btn-show-config" class="btn-secondary btn-sm hidden">⚙️ Mở lại cấu hình bài</button>
           <button id="btn-reset-game" class="btn-gold btn-sm">🔄 Reset ván mới</button>
-          <button id="btn-leave-host" class="btn-danger btn-sm">Rời phòng</button>
+          <button id="btn-leave-host" class="btn-danger btn-sm">Đóng phòng</button>
         </div>
       </div>
 
@@ -638,7 +613,7 @@
       <div class="card">
         <div class="room-top">
           <div>
-            <div style="font-size:0.75rem;color:var(--muted);">Phòng <strong id="player-room-code" style="color:var(--gold);">----</strong></div>
+            <div style="font-size:0.75rem;color:var(--muted);">Người chơi: <strong id="player-my-name" style="color:var(--gold);">--</strong></div>
             <div id="player-phase-badge" style="font-weight:700;margin-top:2px;">🌙 Ban Đêm</div>
           </div>
           <button id="btn-leave-player" class="btn-danger btn-sm">Rời phòng</button>
@@ -693,27 +668,15 @@
   </div>
 
   <script>
+    // ID phòng cố định để mọi người chỉ cần nhập tên là vào thẳng
+    const FIXED_ROOM_ID = 'MASOI-CORNY12-GLOBAL-HOST';
+
     const PEER_CONFIG = {
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' },
-          {
-            urls: 'turn:openrelay.metered.ca:80',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          }
+          { urls: 'stun:global.stun.twilio.com:3478' }
         ]
       }
     };
@@ -758,7 +721,6 @@
     const STATUS_TAGS = ['Bị cắn', 'Tẩm xăng', 'Cặp đôi', 'Mất vote'];
 
     let peer = null;
-    let roomCode = '';
     let hostConn = null;
     let players = [];
     let roleCounts = {};
@@ -779,11 +741,6 @@
       el.className = 'status-bar' + (type ? ' ' + type : '');
     }
 
-    function genCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    }
-
     function getRole(id) { return ROLES.find(r => r.id === id); }
 
     function showScreen(id) {
@@ -791,27 +748,26 @@
       $(id).classList.remove('hidden');
     }
 
-    const urlRoom = new URLSearchParams(location.search).get('room');
-    if (urlRoom) $('input-code').value = urlRoom.toUpperCase().slice(0, 4);
-
-    // ===== HOST =====
+    // ===== HOST (MỞ PHÒNG) =====
     $('btn-create').onclick = () => {
       if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
-      roomCode = genCode();
       $('btn-create').disabled = true;
-      setStatus('Đang khởi tạo phòng ' + roomCode + '...');
+      setStatus('Đang mở phòng cho cả nhóm...');
 
-      peer = new Peer('MASOI-' + roomCode, PEER_CONFIG);
+      peer = new Peer(FIXED_ROOM_ID, PEER_CONFIG);
       peer.on('open', () => {
         $('btn-create').disabled = false;
-        $('host-room-code').textContent = roomCode;
         showScreen('screen-host');
         renderRoleConfig();
         renderHostPlayers();
       });
       peer.on('error', err => {
         $('btn-create').disabled = false;
-        setStatus('Lỗi tạo phòng: ' + err.type + '. Thử bấm lại!', 'error');
+        if (err.type === 'unavailable-id') {
+          setStatus('Đang có 1 Quản trò khác mở phòng rồi! (Hoặc vừa đóng, đợi 10 giây rồi thử lại)', 'error');
+        } else {
+          setStatus('Lỗi mở phòng: ' + err.type, 'error');
+        }
       });
       peer.on('disconnected', () => {
         try { peer.reconnect(); } catch (e) {}
@@ -838,33 +794,30 @@
       });
     };
 
-    // ===== PLAYER =====
+    // ===== PLAYER (NHẬP TÊN LÀ VÀO) =====
     $('btn-join').onclick = () => {
       if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
       const name = $('input-name').value.trim();
-      const code = $('input-code').value.trim().toUpperCase();
-      if (!name) return setStatus('Vui lòng nhập tên hiển thị!', 'error');
-      if (code.length !== 4) return setStatus('Mã phòng phải đủ 4 ký tự!', 'error');
+      if (!name) return setStatus('Vui lòng nhập tên hiển thị của bạn!', 'error');
 
-      roomCode = code;
       $('btn-join').disabled = true;
-      setStatus('Đang kết nối tới phòng ' + code + '...');
+      setStatus('Đang kết nối tới Quản trò...');
 
       peer = new Peer(PEER_CONFIG);
       const timeout = setTimeout(() => {
         if ($('screen-player').classList.contains('hidden')) {
           $('btn-join').disabled = false;
-          setStatus('Hết thời gian kết nối. Kiểm tra mã phòng hoặc mở bằng Chrome/Safari!', 'error');
+          setStatus('Không tìm thấy phòng! Hãy chắc chắn Quản trò đang mở trang web.', 'error');
         }
       }, 15000);
 
       peer.on('open', () => {
-        hostConn = peer.connect('MASOI-' + roomCode, { reliable: true });
+        hostConn = peer.connect(FIXED_ROOM_ID, { reliable: true, serialization: 'json' });
         hostConn.on('open', () => {
           clearTimeout(timeout);
           $('btn-join').disabled = false;
           hostConn.send({ type: 'join', name });
-          $('player-room-code').textContent = roomCode;
+          $('player-my-name').textContent = name;
           showScreen('screen-player');
         });
         hostConn.on('data', data => {
@@ -896,14 +849,18 @@
         hostConn.on('error', () => {
           clearTimeout(timeout);
           $('btn-join').disabled = false;
-          setStatus('Không tìm thấy phòng ' + code + '!', 'error');
+          setStatus('Lỗi kết nối tới Quản trò!', 'error');
         });
       });
 
       peer.on('error', err => {
         clearTimeout(timeout);
         $('btn-join').disabled = false;
-        setStatus('Lỗi kết nối (' + err.type + '). Kiểm tra lại mã phòng!', 'error');
+        if (err.type === 'peer-unavailable') {
+          setStatus('Quản trò chưa mở phòng! Bảo Quản trò bấm "Mở phòng" trước nhé.', 'error');
+        } else {
+          setStatus('Lỗi kết nối (' + err.type + ').', 'error');
+        }
       });
     };
 
@@ -968,7 +925,6 @@
     $('preset-chaos').onclick = () => applyPreset({ soi: 2, soi_nguy_nguyen: 1, soi_trang: 1, dan: 3, tien_tri: 1, bao_ve: 1, phu_thuy: 1, tho_san: 1, cupid: 1, ky_si: 1, ke_chan_doi: 1 });
     $('preset-clear').onclick = () => applyPreset({});
 
-    // ===== DEAL CARDS (Tự động ẩn khung thêm role) =====
     $('btn-deal').onclick = () => {
       const deck = [];
       ROLES.forEach(r => {
@@ -991,7 +947,7 @@
       $('btn-show-config').classList.remove('hidden');
 
       renderHostPlayers();
-      alert('Đã chia bài xong cho ' + players.length + ' người chơi! Khung chọn role đã được ẩn cho gọn.');
+      alert('Đã chia bài xong cho ' + players.length + ' người chơi!');
     };
 
     $('btn-show-config').onclick = () => {
@@ -999,7 +955,6 @@
       $('btn-show-config').classList.add('hidden');
     };
 
-    // ===== RESET VÁN MỚI =====
     $('btn-reset-game').onclick = () => {
       if (!confirm('Bạn muốn reset để chơi ván mới? (Mọi người vẫn ở trong phòng)')) return;
       players.forEach(p => {
@@ -1077,10 +1032,9 @@
       $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
       players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay }); });
     };
-    $('btn-copy-code').onclick = () => navigator.clipboard.writeText(roomCode).then(() => alert('Đã copy mã: ' + roomCode));
     $('btn-copy-link').onclick = () => {
-      const link = location.origin + location.pathname + '?room=' + roomCode;
-      navigator.clipboard.writeText(link).then(() => alert('Đã copy link mời: ' + link));
+      const link = location.origin + location.pathname;
+      navigator.clipboard.writeText(link).then(() => alert('Đã copy link web: ' + link));
     };
     $('btn-leave-host').onclick = () => location.reload();
     $('btn-leave-player').onclick = () => location.reload();
