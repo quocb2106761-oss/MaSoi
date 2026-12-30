@@ -123,7 +123,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], textarea {
+    input[type="text"], input[type="password"], textarea {
       width: 100%;
       min-width: 0;
       padding: 12px 14px;
@@ -137,7 +137,7 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -468,6 +468,10 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
+    .modal-box-sm {
+      max-width: 380px;
+    }
+
     .modal-header {
       padding: 14px 18px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -532,6 +536,10 @@
       <button id="btn-create" class="btn-primary btn-block">👑 Vào bảng điều khiển Quản trò</button>
 
       <p id="home-status" class="status-bar ok">Sẵn sàng kết nối trên mọi mạng (Wi-Fi / 4G / 5G).</p>
+
+      <div style="text-align:center; margin-top: 10px;">
+        <button id="btn-open-admin-home" class="btn-secondary btn-sm" style="opacity:0.75;">🔒 Admin (Xóa room tổng)</button>
+      </div>
     </div>
 
     <!-- MÀN HÌNH QUẢN TRÒ -->
@@ -552,7 +560,7 @@
           <button id="btn-toggle-roles" class="btn-secondary btn-sm">👁️ Ẩn / Hiện vai trò</button>
           <button id="btn-show-config" class="btn-secondary btn-sm hidden">⚙️ Mở lại cấu hình bài</button>
           <button id="btn-reset-game" class="btn-gold btn-sm">🔄 Reset ván mới</button>
-          <button id="btn-clear-players" class="btn-danger btn-sm">🗑️ Xóa hết người chơi</button>
+          <button id="btn-open-admin-host" class="btn-danger btn-sm">🔒 Admin</button>
           <button id="btn-leave-host" class="btn-secondary btn-sm">Thoát</button>
         </div>
       </div>
@@ -667,9 +675,26 @@
     </div>
   </div>
 
+  <!-- MODAL ADMIN (XÓA ROOM TỔNG) -->
+  <div id="modal-admin" class="modal-backdrop hidden">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:1rem;">🔒 Quản trị Admin</h3>
+        <button id="btn-close-admin" class="btn-secondary btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.84rem;color:var(--muted);">Nhập mật khẩu Admin để xóa sạch room tổng (kick toàn bộ người chơi đang treo và reset về ban đêm).</p>
+        <input id="input-admin-pass" type="password" inputmode="numeric" placeholder="Nhập mật khẩu Admin..." />
+        <button id="btn-admin-wipe" class="btn-primary btn-block">🗑️ Xóa sạch Room tổng</button>
+        <p id="admin-status" class="status-bar" style="margin-top:4px;"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Link Firebase Realtime Database của bạn
     const DB_URL = 'https://test-3645e-default-rtdb.asia-southeast1.firebasedatabase.app/masoi_room';
+    const ADMIN_PASS = '1204';
 
     const ROLES = [
       // Phe Ma Sói (5)
@@ -710,7 +735,7 @@
 
     const STATUS_TAGS = ['Bị cắn', 'Tẩm xăng', 'Cặp đôi', 'Mất vote'];
 
-    let playersMap = {}; // { id: { name, roleId, alive, tags } }
+    let playersMap = {};
     let myPlayerId = localStorage.getItem('masoi_uid') || ('p_' + Math.random().toString(36).slice(2, 10));
     localStorage.setItem('masoi_uid', myPlayerId);
     let myRoleId = null;
@@ -767,10 +792,61 @@
       return await res.json();
     }
 
-    async function fbDelete(path) {
+    async function fbDelete(path = '') {
       const res = await fetch(`${DB_URL}${path}.json`, { method: 'DELETE' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
     }
+
+    // ===== ADMIN MODAL (PASS: 1204) =====
+    function openAdminModal() {
+      $('modal-admin').classList.remove('hidden');
+      $('input-admin-pass').value = '';
+      $('admin-status').textContent = '';
+      $('admin-status').className = 'status-bar';
+      setTimeout(() => $('input-admin-pass').focus(), 100);
+    }
+
+    $('btn-open-admin-home').onclick = openAdminModal;
+    $('btn-open-admin-host').onclick = openAdminModal;
+    $('btn-close-admin').onclick = () => $('modal-admin').classList.add('hidden');
+    $('modal-admin').onclick = e => { if (e.target.id === 'modal-admin') $('modal-admin').classList.add('hidden'); };
+
+    $('btn-admin-wipe').onclick = async () => {
+      const pass = $('input-admin-pass').value.trim();
+      const statusEl = $('admin-status');
+      if (pass !== ADMIN_PASS) {
+        statusEl.textContent = '❌ Sai mật khẩu Admin!';
+        statusEl.className = 'status-bar error';
+        return;
+      }
+
+      $('btn-admin-wipe').disabled = true;
+      statusEl.textContent = 'Đang xóa sạch room tổng...';
+      statusEl.className = 'status-bar';
+
+      try {
+        await fbDelete('');
+        playersMap = {};
+        myRoleId = null;
+        isDay = false;
+        document.body.classList.remove('day-mode');
+        $('btn-toggle-phase').textContent = '🌙 Đang: Đêm';
+        if ($('host-notes')) $('host-notes').value = '';
+        if (!$('screen-host').classList.contains('hidden')) {
+          $('card-role-config').classList.remove('hidden');
+          $('btn-show-config').classList.add('hidden');
+          renderHostPlayers();
+        }
+        statusEl.textContent = '✅ Đã xóa sạch toàn bộ room tổng!';
+        statusEl.className = 'status-bar ok';
+        setStatus('Admin đã xóa sạch room tổng. Có thể chơi mới!', 'ok');
+      } catch (e) {
+        statusEl.textContent = 'Lỗi xóa room: ' + e.message;
+        statusEl.className = 'status-bar error';
+      } finally {
+        $('btn-admin-wipe').disabled = false;
+      }
+    };
 
     // ===== HOST =====
     $('btn-create').onclick = async () => {
@@ -841,7 +917,7 @@
           if (!myRoleId) {
             $('player-card-area').classList.add('hidden');
             $('player-wait').classList.remove('hidden');
-            $('player-wait-title').textContent = 'Đang chờ Quản trò chia bài...';
+            $('player-wait-title').textContent = me ? 'Đang chờ Quản trò chia bài...' : 'Phòng đã được reset!';
             $('flip-card').classList.remove('flipped');
           } else {
             const r = getRole(myRoleId);
@@ -977,14 +1053,6 @@
       $('card-role-config').classList.remove('hidden');
       $('btn-show-config').classList.add('hidden');
       await syncHost();
-    };
-
-    // ===== XÓA HẾT NGƯỜI CHƠI =====
-    $('btn-clear-players').onclick = async () => {
-      if (!confirm('Xóa sạch danh sách người chơi cũ trong phòng?')) return;
-      await fbDelete('/players');
-      playersMap = {};
-      renderHostPlayers();
     };
 
     // ===== RENDER HOST PLAYERS =====
