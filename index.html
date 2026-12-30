@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ma Sói Online - Đêm Trăng Máu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-1: #07070c;
+      --bg-2: #120d1a;
+      --card-bg: rgba(20, 17, 30, 0.85);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f3f1f7;
+      --muted: #a6a0b5;
+      --accent: #e11d48;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --purple: #a855f7;
+      --radius: 16px;
+    }
+
+    body.day-mode {
+      --bg-1: #1e293b;
+      --bg-2: #334155;
+      --card-bg: rgba(30, 41, 59, 0.9);
+      --accent: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(225, 29, 72, 0.28), transparent 48%),
+        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      line-height: 1.5;
+      transition: background 0.4s ease;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .header {
+      text-align: center;
+      margin: 8px 0 22px;
+    }
+
+    .moon-icon {
+      font-size: 2.2rem;
+      display: inline-block;
+      filter: drop-shadow(0 0 18px rgba(225, 29, 72, 0.6));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff, #fda4af, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 7, 14, 0.65);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .input-upper {
+      text-transform: uppercase;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    button {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9f1239);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #111;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .btn-block { width: 100%; }
+
+    .join-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      margin-top: 6px;
+    }
+
+    .join-row input { flex: 1; min-width: 0; }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 14px 0;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 32%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .status-bar {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .status-bar.error { color: #fca5a5; }
+    .status-bar.ok { color: #6ee7b7; }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .room-code-box {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .faction-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 14px 0 8px;
+      padding-left: 8px;
+      border-left: 3px solid var(--muted);
+    }
+    .faction-wolf { color: #fb7185; border-color: #e11d48; }
+    .faction-villager { color: #fcd34d; border-color: #f59e0b; }
+    .faction-third { color: #d8b4fe; border-color: #a855f7; }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .role-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .role-name-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-align: left;
+      white-space: normal;
+      cursor: pointer;
+    }
+    .role-name-btn:hover { color: var(--gold); text-decoration: underline; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .stepper span {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .timer-display {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--gold);
+      min-width: 82px;
+    }
+
+    .player-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+
+    .player-row.dead {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-name { font-weight: 700; font-size: 0.95rem; }
+
+    .role-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+    }
+    .badge-wolf { background: rgba(225, 29, 72, 0.25); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.5); }
+    .badge-villager { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-third { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.5); }
+
+    .tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tag-btn.active {
+      background: rgba(225, 29, 72, 0.28);
+      color: #fff;
+      border-color: #fb7185;
+    }
+
+    .flip-wrap {
+      perspective: 1000px;
+      max-width: 320px;
+      height: 360px;
+      margin: 16px auto;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, #1b1528, #0c0a12);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .flip-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #1f172b, #0e0b16);
+    }
+
+    .flip-front.team-wolf { border-color: #e11d48; box-shadow: 0 0 28px rgba(225, 29, 72, 0.45); }
+    .flip-front.team-villager { border-color: #f59e0b; box-shadow: 0 0 28px rgba(245, 158, 11, 0.35); }
+    .flip-front.team-third { border-color: #a855f7; box-shadow: 0 0 28px rgba(168, 85, 247, 0.45); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: #14111e;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .handbook-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .handbook-card h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .handbook-card p { font-size: 0.84rem; color: #d6d0e3; margin-bottom: 4px; }
+    .handbook-tip { font-size: 0.78rem; color: var(--gold); }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.65rem; }
+      .join-row { flex-direction: column; }
+      .join-row button { width: 100%; }
+      .role-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="moon-icon">🌕</div>
+      <h1>MA SÓI</h1>
+      <p class="subtitle">Đêm Trăng Máu • P2P Online (25 Vai Trò)</p>
+    </div>
+
+    <!-- MÀN HÌNH CHÍNH -->
+    <div id="screen-home" class="card">
+      <label for="input-name">Tên hiển thị của bạn</label>
+      <input id="input-name" type="text" placeholder="Ví dụ: Minh Tú, Huy, Lan..." maxlength="20" />
+
+      <div style="margin-top: 14px;">
+        <button id="btn-create" class="btn-primary btn-block">👑 Tạo phòng (Quản trò)</button>
+      </div>
+
+      <div class="divider">Hoặc vào phòng</div>
+
+      <label for="input-code">Mã phòng (4 ký tự)</label>
+      <div class="join-row">
+        <input id="input-code" class="input-upper" type="text" placeholder="VD: A1B2" maxlength="4" />
+        <button id="btn-join" class="btn-gold">🐺 Vào phòng</button>
+      </div>
+
+      <p id="home-status" class="status-bar">Mở bằng Chrome (Android) hoặc Safari (iPhone) để kết nối ổn định nhất.</p>
+    </div>
+
+    <!-- MÀN HÌNH QUẢN TRÒ -->
+    <div id="screen-host" class="hidden">
+      <div class="card">
+        <div class="room-top">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">MÃ PHÒNG (Gửi bạn bè)</div>
+            <div id="host-room-code" class="room-code-box">----</div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-copy-code" class="btn-secondary btn-sm">📋 Copy mã</button>
+            <button id="btn-copy-link" class="btn-secondary btn-sm">🔗 Copy link</button>
+            <button id="btn-toggle-phase" class="btn-gold btn-sm">🌙 Đang: Đêm</button>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top: 12px;">
+          <button id="btn-open-handbook" class="btn-secondary btn-sm">📖 Sổ tay Role</button>
+          <button id="btn-toggle-roles" class="btn-secondary btn-sm">👁️ Ẩn / Hiện vai trò</button>
+          <button id="btn-show-config" class="btn-secondary btn-sm hidden">⚙️ Mở lại cấu hình bài</button>
+          <button id="btn-reset-game" class="btn-gold btn-sm">🔄 Reset ván mới</button>
+          <button id="btn-leave-host" class="btn-danger btn-sm">Rời phòng</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="timer-box">
+          <div id="timer-display" class="timer-display">01:00</div>
+          <div class="btn-row">
+            <button class="btn-secondary btn-sm" data-time="30">30s</button>
+            <button class="btn-secondary btn-sm" data-time="60">60s</button>
+            <button class="btn-secondary btn-sm" data-time="90">90s</button>
+            <button class="btn-secondary btn-sm" data-time="120">120s</button>
+            <button id="btn-timer-start" class="btn-green btn-sm">▶ Chạy</button>
+            <button id="btn-timer-reset" class="btn-danger btn-sm">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung cấu hình bài (Tự động ẩn sau khi chia bài) -->
+      <div id="card-role-config" class="card">
+        <div class="card-title">
+          <span>🃏 Cấu hình bài (25 vai trò)</span>
+          <span id="role-count-summary" style="font-size:0.82rem;color:var(--gold);">0 bài / 0 người</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 10px;">
+          <button class="btn-secondary btn-sm" id="preset-basic">Cơ bản (6-8)</button>
+          <button class="btn-secondary btn-sm" id="preset-adv">Nâng cao (9-12)</button>
+          <button class="btn-secondary btn-sm" id="preset-chaos">Hỗn chiến (12+)</button>
+          <button class="btn-danger btn-sm" id="preset-clear">Xóa hết</button>
+        </div>
+
+        <div id="role-config-list"></div>
+
+        <div style="margin-top: 16px;">
+          <button id="btn-deal" class="btn-primary btn-block">🎴 Chia bài ngẫu nhiên cho tất cả</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>👥 Người chơi (<span id="player-count">0</span>)</span>
+          <span style="font-size:0.76rem;color:var(--muted);">Bấm tên role để xem luật</span>
+        </div>
+        <div id="host-players-list">
+          <p style="color:var(--muted);font-size:0.85rem;">Chưa có người chơi nào vào phòng...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="host-notes">📝 Ghi chú riêng cho Quản trò</label>
+        <textarea id="host-notes" rows="3" placeholder="Ghi nhanh ai được bảo vệ, ai bị soi, cặp đôi Cupid..."></textarea>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH NGƯỜI CHƠI -->
+    <div id="screen-player" class="hidden">
+      <div class="card">
+        <div class="room-top">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);">Phòng <strong id="player-room-code" style="color:var(--gold);">----</strong></div>
+            <div id="player-phase-badge" style="font-weight:700;margin-top:2px;">🌙 Ban Đêm</div>
+          </div>
+          <button id="btn-leave-player" class="btn-danger btn-sm">Rời phòng</button>
+        </div>
+      </div>
+
+      <div id="player-wait" class="card" style="text-align:center;padding:30px 16px;">
+        <div style="font-size:2rem;margin-bottom:8px;">⏳</div>
+        <p id="player-wait-title" style="font-weight:600;">Đã vào phòng thành công!</p>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Đang chờ Quản trò chia bài... (Giữ sáng màn hình)</p>
+      </div>
+
+      <div id="player-card-area" class="hidden">
+        <div id="flip-card" class="flip-wrap">
+          <div class="flip-inner">
+            <div class="flip-face flip-back">
+              <div style="font-size:3rem;margin-bottom:10px;">🐺</div>
+              <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:1.1rem;">LÁ BÀI BÍ MẬT</div>
+              <p style="color:var(--muted);font-size:0.82rem;margin-top:8px;">Chạm để lật xem vai trò của bạn</p>
+            </div>
+            <div id="flip-front" class="flip-face flip-front">
+              <div id="p-role-icon" style="font-size:3.2rem;margin-bottom:8px;"></div>
+              <div id="p-role-name" style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:1.35rem;"></div>
+              <div id="p-role-team" style="font-size:0.8rem;font-weight:700;margin:6px 0 12px;"></div>
+              <p id="p-role-desc" style="font-size:0.88rem;color:#e4dfef;"></p>
+            </div>
+          </div>
+        </div>
+        <p style="text-align:center;font-size:0.8rem;color:var(--muted);">Chạm vào thẻ để úp / mở nhanh tránh người khác nhìn thấy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SỔ TAY ROLE -->
+  <div id="modal-handbook" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:1rem;">📖 Sổ tay Role Quản trò</h3>
+        <button id="btn-close-handbook" class="btn-secondary btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="handbook-search" type="text" placeholder="🔍 Tìm nhanh tên vai trò..." />
+        <div class="btn-row">
+          <button class="btn-secondary btn-sm" data-filter="all">Tất cả</button>
+          <button class="btn-secondary btn-sm" data-filter="wolf">Ma Sói</button>
+          <button class="btn-secondary btn-sm" data-filter="villager">Dân Làng</button>
+          <button class="btn-secondary btn-sm" data-filter="third">Phe Thứ Ba</button>
+        </div>
+        <div id="handbook-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
+        ]
+      }
+    };
+
+    const ROLES = [
+      // Phe Ma Sói (5)
+      { id: 'soi', name: 'Ma Sói', team: 'wolf', icon: '🐺', desc: 'Mỗi đêm thức dậy cùng bầy sói chọn 1 người để cắn.', tip: 'Gọi bầy sói dậy chung và thống nhất 1 nạn nhân.' },
+      { id: 'soi_dau_dan', name: 'Sói Đầu Đàn', team: 'wolf', icon: '👑', desc: 'Khi bị soi bởi Tiên Tri sẽ hiện ra là Dân Làng.', tip: 'Báo với Tiên Tri người này thuộc phe Dân.' },
+      { id: 'soi_nguy_nguyen', name: 'Sói Nguyền', team: 'wolf', icon: '🩸', desc: '1 lần duy nhất biến nạn nhân bị cắn thành Ma Sói thay vì chết.', tip: 'Hỏi Sói Nguyền có dùng quyền biến đổi đêm nay không.' },
+      { id: 'soi_con', name: 'Sói Con', team: 'wolf', icon: '🐾', desc: 'Nếu Sói Con chết, đêm tiếp theo bầy Sói được cắn 2 người.', tip: 'Nhớ cho sói chỉ 2 nạn nhân vào đêm sau.' },
+      { id: 'soi_phap_su', name: 'Sói Pháp Sư', team: 'wolf', icon: '🔮', desc: 'Mỗi đêm chọn 1 người để làm câm (không được nói ngày hôm sau).', tip: 'Sáng hôm sau nhắc người bị yểm giữ im lặng.' },
+      // Phe Dân Làng (16)
+      { id: 'dan', name: 'Dân Làng', team: 'villager', icon: '🧑‍🌾', desc: 'Không có chức năng ban đêm. Ban ngày suy luận và bỏ phiếu tìm Sói.', tip: 'Không cần gọi dậy ban đêm.' },
+      { id: 'tien_tri', name: 'Tiên Tri', team: 'villager', icon: '👁️', desc: 'Mỗi đêm soi 1 người để biết người đó là Sói hay không.', tip: 'Ra hiệu đồng ý (Sói) hoặc lắc đầu (Không phải Sói).' },
+      { id: 'bao_ve', name: 'Bảo Vệ', team: 'villager', icon: '🛡️', desc: 'Mỗi đêm bảo vệ 1 người khỏi bị Sói cắn. Không bảo vệ 1 người 2 đêm liên tiếp.', tip: 'Nếu trùng nạn nhân của Sói thì đêm đó không ai chết.' },
+      { id: 'phu_thuy', name: 'Phù Thủy', team: 'villager', icon: '🧪', desc: 'Có 1 bình Cứu (cứu nạn nhân của Sói) và 1 bình Độc (giết 1 người).', tip: 'Chỉ cho Phù Thủy thấy ai bị cắn trước khi hỏi cứu/giết.' },
+      { id: 'tho_san', name: 'Thợ Săn', team: 'villager', icon: '🏹', desc: 'Khi chết (bị cắn hoặc treo cổ) có quyền kéo theo 1 người chết cùng.', tip: 'Ngay khi Thợ Săn chết, cho họ chọn 1 mục tiêu.' },
+      { id: 'cupid', name: 'Cupid', team: 'villager', icon: '💘', desc: 'Đêm đầu tiên ghép đôi 2 người. Một người chết thì người kia chết theo.', tip: 'Gọi 2 người được ghép dậy nhìn mặt nhau ở đêm đầu.' },
+      { id: 'gia_lang', name: 'Già Làng', team: 'villager', icon: '👴', desc: 'Có 2 mạng khi bị Sói cắn. Nếu bị dân treo cổ, toàn bộ dân mất chức năng.', tip: 'Đếm số lần Già Làng bị cắn cẩn thận.' },
+      { id: 'co_be', name: 'Cô Bé', team: 'villager', icon: '👧', desc: 'Có thể lén mở mắt nhìn trộm khi Sói thức dậy, nhưng cẩn thận bị Sói phát hiện.', tip: 'Giữ trật tự chung khi chơi vai trò này.' },
+      { id: 'tham_tu', name: 'Thám Tử', team: 'villager', icon: '🕵️', desc: 'Mỗi đêm chọn 2 người để biết họ có cùng phe hay không.', tip: 'Báo Đúng (cùng phe) hoặc Sai (khác phe).' },
+      { id: 'phap_su_cam', name: 'Pháp Sư Câm', team: 'villager', icon: '🤫', desc: 'Mỗi đêm chọn 1 người để khóa miệng trong ngày tiếp theo.', tip: 'Thông báo người bị câm vào đầu buổi sáng.' },
+      { id: 'thay_dong', name: 'Thầy Đồng', team: 'villager', icon: '🕯️', desc: 'Mỗi đêm biết được người vừa bị loại (chết) thuộc phe Sói hay Dân.', tip: 'Sáng hôm sau báo riêng cho Thầy Đồng phe của người mới chết.' },
+      { id: 'ke_the_mang', name: 'Kẻ Thế Mạng', team: 'villager', icon: '🐐', desc: 'Nếu bỏ phiếu hòa, Kẻ Thế Mạng sẽ bị treo cổ thay. Trước khi chết chọn ai được vote ngày mai.', tip: 'Chỉ kích hoạt khi kết quả bỏ phiếu bị hòa.' },
+      { id: 'thi_truong', name: 'Thị Trưởng', team: 'villager', icon: '🎖️', desc: 'Lá phiếu treo cổ ban ngày của Thị Trưởng được tính là 2 phiếu.', tip: 'Ghi nhớ ai là Thị Trưởng để cộng đôi phiếu khi biểu quyết.' },
+      { id: 'ky_si', name: 'Kỵ Sĩ', team: 'villager', icon: '⚔️', desc: '1 lần duy nhất ban ngày thách đấu 1 người. Trúng Sói thì Sói chết, trúng Dân thì Kỵ Sĩ chết.', tip: 'Cho phép Kỵ Sĩ lộ diện và chỉ mục tiêu ngay giữa buổi thảo luận.' },
+      { id: 'ba_dong', name: 'Bà Đồng', team: 'villager', icon: '🧙‍♀️', desc: 'Mỗi đêm chọn 1 người để biết người đó có phải là nạn nhân bị Sói nhắm đêm qua không.', tip: 'Ra hiệu gật (đúng) hoặc lắc đầu (sai).' },
+      { id: 'tho_lam_banh', name: 'Thợ Làm Bánh', team: 'villager', icon: '🍞', desc: 'Khi Thợ Làm Bánh còn sống, mỗi sáng làng vẫn có bánh mới. Khi chết, làng mất mùi bánh.', tip: 'Đầu mỗi sáng thông báo lò bánh còn thơm hay đã tắt.' },
+      // Phe Thứ Ba (4)
+      { id: 'thoi_sao', name: 'Thổi Sáo', team: 'third', icon: '🎶', desc: 'Mỗi đêm thôi miên 2 người. Thắng khi tất cả người còn sống đều bị thôi miên.', tip: 'Đánh dấu danh sách người đã bị thôi miên.' },
+      { id: 'hoa_si', name: 'Kẻ Phóng Hỏa', team: 'third', icon: '🔥', desc: 'Tẩm xăng từng người hoặc châm lửa đốt tất cả người đã tẩm xăng.', tip: 'Dùng tag "Tẩm xăng" trong danh sách người chơi.' },
+      { id: 'soi_trang', name: 'Sói Trắng', team: 'third', icon: '🤍', desc: 'Thức dậy cùng Sói nhưng cách 1 đêm có thể cắn 1 Sói khác. Thắng khi sống sót cuối cùng.', tip: 'Đêm chẵn gọi riêng Sói Trắng dậy.' },
+      { id: 'ke_chan_doi', name: 'Kẻ Chán Đời', team: 'third', icon: '🤡', desc: 'Thắng ngay lập tức nếu lừa được dân làng bỏ phiếu treo cổ mình.', tip: 'Nếu bị treo cổ, tuyên bố kết thúc ván và Kẻ Chán Đời thắng.' }
+    ];
+
+    const TEAM_INFO = {
+      wolf: { label: 'Phe Ma Sói', cls: 'faction-wolf', badge: 'badge-wolf', front: 'team-wolf' },
+      villager: { label: 'Phe Dân Làng', cls: 'faction-villager', badge: 'badge-villager', front: 'team-villager' },
+      third: { label: 'Phe Thứ Ba', cls: 'faction-third', badge: 'badge-third', front: 'team-third' }
+    };
+
+    const STATUS_TAGS = ['Bị cắn', 'Tẩm xăng', 'Cặp đôi', 'Mất vote'];
+
+    let peer = null;
+    let roomCode = '';
+    let hostConn = null;
+    let players = [];
+    let roleCounts = {};
+    let showRoles = true;
+    let isDay = false;
+    let timerSec = 60;
+    let timerInterval = null;
+    let currentFilter = 'all';
+
+    ROLES.forEach(r => roleCounts[r.id] = 0);
+    roleCounts['soi'] = 2; roleCounts['dan'] = 3; roleCounts['tien_tri'] = 1; roleCounts['bao_ve'] = 1;
+
+    const $ = id => document.getElementById(id);
+
+    function setStatus(msg, type = '') {
+      const el = $('home-status');
+      el.textContent = msg;
+      el.className = 'status-bar' + (type ? ' ' + type : '');
+    }
+
+    function genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    }
+
+    function getRole(id) { return ROLES.find(r => r.id === id); }
+
+    function showScreen(id) {
+      ['screen-home', 'screen-host', 'screen-player'].forEach(s => $(s).classList.add('hidden'));
+      $(id).classList.remove('hidden');
+    }
+
+    const urlRoom = new URLSearchParams(location.search).get('room');
+    if (urlRoom) $('input-code').value = urlRoom.toUpperCase().slice(0, 4);
+
+    // ===== HOST =====
+    $('btn-create').onclick = () => {
+      if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
+      roomCode = genCode();
+      $('btn-create').disabled = true;
+      setStatus('Đang khởi tạo phòng ' + roomCode + '...');
+
+      peer = new Peer('MASOI-' + roomCode, PEER_CONFIG);
+      peer.on('open', () => {
+        $('btn-create').disabled = false;
+        $('host-room-code').textContent = roomCode;
+        showScreen('screen-host');
+        renderRoleConfig();
+        renderHostPlayers();
+      });
+      peer.on('error', err => {
+        $('btn-create').disabled = false;
+        setStatus('Lỗi tạo phòng: ' + err.type + '. Thử bấm lại!', 'error');
+      });
+      peer.on('disconnected', () => {
+        try { peer.reconnect(); } catch (e) {}
+      });
+      peer.on('connection', conn => {
+        conn.on('data', data => {
+          if (data.type === 'join') {
+            const exists = players.find(p => p.id === conn.peer);
+            if (!exists) {
+              players.push({ id: conn.peer, name: data.name, conn, roleId: null, alive: true, tags: [] });
+            } else {
+              exists.conn = conn;
+              exists.name = data.name;
+            }
+            conn.send({ type: 'phase', isDay });
+            const p = players.find(x => x.id === conn.peer);
+            if (p && p.roleId) conn.send({ type: 'role', roleId: p.roleId });
+            else conn.send({ type: 'reset' });
+            renderHostPlayers();
+            updateSummary();
+          }
+        });
+        conn.on('close', () => renderHostPlayers());
+      });
+    };
+
+    // ===== PLAYER =====
+    $('btn-join').onclick = () => {
+      if (typeof Peer === 'undefined') return setStatus('Không tải được thư viện PeerJS. Kiểm tra mạng!', 'error');
+      const name = $('input-name').value.trim();
+      const code = $('input-code').value.trim().toUpperCase();
+      if (!name) return setStatus('Vui lòng nhập tên hiển thị!', 'error');
+      if (code.length !== 4) return setStatus('Mã phòng phải đủ 4 ký tự!', 'error');
+
+      roomCode = code;
+      $('btn-join').disabled = true;
+      setStatus('Đang kết nối tới phòng ' + code + '...');
+
+      peer = new Peer(PEER_CONFIG);
+      const timeout = setTimeout(() => {
+        if ($('screen-player').classList.contains('hidden')) {
+          $('btn-join').disabled = false;
+          setStatus('Hết thời gian kết nối. Kiểm tra mã phòng hoặc thử cùng 1 Wi-Fi!', 'error');
+        }
+      }, 12000);
+
+      peer.on('open', () => {
+        hostConn = peer.connect('MASOI-' + roomCode, { reliable: true });
+        hostConn.on('open', () => {
+          clearTimeout(timeout);
+          $('btn-join').disabled = false;
+          hostConn.send({ type: 'join', name });
+          $('player-room-code').textContent = roomCode;
+          showScreen('screen-player');
+        });
+        hostConn.on('data', data => {
+          if (data.type === 'role') {
+            const r = getRole(data.roleId);
+            if (!r) return;
+            $('player-wait').classList.add('hidden');
+            $('player-card-area').classList.remove('hidden');
+            $('flip-card').classList.remove('flipped');
+            const t = TEAM_INFO[r.team];
+            $('flip-front').className = 'flip-face flip-front ' + t.front;
+            $('p-role-icon').textContent = r.icon;
+            $('p-role-name').textContent = r.name;
+            $('p-role-team').textContent = t.label;
+            $('p-role-desc').textContent = r.desc;
+          }
+          if (data.type === 'reset') {
+            $('player-card-area').classList.add('hidden');
+            $('player-wait').classList.remove('hidden');
+            $('player-wait-title').textContent = 'Ván mới đã bắt đầu!';
+            $('flip-card').classList.remove('flipped');
+          }
+          if (data.type === 'phase') {
+            isDay = data.isDay;
+            document.body.classList.toggle('day-mode', isDay);
+            $('player-phase-badge').textContent = isDay ? '☀️ Ban Ngày' : '🌙 Ban Đêm';
+          }
+        });
+        hostConn.on('error', () => {
+          clearTimeout(timeout);
+          $('btn-join').disabled = false;
+          setStatus('Không tìm thấy phòng ' + code + '!', 'error');
+        });
+      });
+
+      peer.on('error', err => {
+        clearTimeout(timeout);
+        $('btn-join').disabled = false;
+        setStatus('Lỗi kết nối (' + err.type + '). Kiểm tra lại mã phòng!', 'error');
+      });
+    };
+
+    $('flip-card').onclick = () => $('flip-card').classList.toggle('flipped');
+
+    // ===== ROLE CONFIG =====
+    function renderRoleConfig() {
+      const wrap = $('role-config-list');
+      wrap.innerHTML = '';
+      ['wolf', 'villager', 'third'].forEach(team => {
+        const label = document.createElement('div');
+        label.className = 'faction-label ' + TEAM_INFO[team].cls;
+        label.textContent = TEAM_INFO[team].label;
+        wrap.appendChild(label);
+
+        const grid = document.createElement('div');
+        grid.className = 'role-grid';
+        ROLES.filter(r => r.team === team).forEach(r => {
+          const item = document.createElement('div');
+          item.className = 'role-item';
+          item.innerHTML = `
+            <button class="role-name-btn" data-info="${r.id}">${r.icon} ${r.name}</button>
+            <div class="stepper">
+              <button data-act="dec" data-id="${r.id}">-</button>
+              <span id="cnt-${r.id}">${roleCounts[r.id] || 0}</span>
+              <button data-act="inc" data-id="${r.id}">+</button>
+            </div>
+          `;
+          grid.appendChild(item);
+        });
+        wrap.appendChild(grid);
+      });
+
+      wrap.querySelectorAll('[data-act]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          if (btn.dataset.act === 'inc') roleCounts[id]++;
+          else if (roleCounts[id] > 0) roleCounts[id]--;
+          $('cnt-' + id).textContent = roleCounts[id];
+          updateSummary();
+        };
+      });
+      wrap.querySelectorAll('[data-info]').forEach(btn => {
+        btn.onclick = () => openHandbook(btn.dataset.info);
+      });
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const totalCards = Object.values(roleCounts).reduce((a, b) => a + b, 0);
+      $('role-count-summary').textContent = `${totalCards} bài / ${players.length} người`;
+      $('player-count').textContent = players.length;
+    }
+
+    function applyPreset(map) {
+      ROLES.forEach(r => roleCounts[r.id] = map[r.id] || 0);
+      renderRoleConfig();
+    }
+
+    $('preset-basic').onclick = () => applyPreset({ soi: 2, dan: 3, tien_tri: 1, bao_ve: 1 });
+    $('preset-adv').onclick = () => applyPreset({ soi: 2, soi_dau_dan: 1, dan: 3, tien_tri: 1, bao_ve: 1, phu_thuy: 1, tho_san: 1, thi_truong: 1 });
+    $('preset-chaos').onclick = () => applyPreset({ soi: 2, soi_nguy_nguyen: 1, soi_trang: 1, dan: 3, tien_tri: 1, bao_ve: 1, phu_thuy: 1, tho_san: 1, cupid: 1, ky_si: 1, ke_chan_doi: 1 });
+    $('preset-clear').onclick = () => applyPreset({});
+
+    // ===== DEAL CARDS (Tự động ẩn khung thêm role) =====
+    $('btn-deal').onclick = () => {
+      const deck = [];
+      ROLES.forEach(r => {
+        for (let i = 0; i < (roleCounts[r.id] || 0); i++) deck.push(r.id);
+      });
+      if (players.length === 0) return alert('Chưa có người chơi nào trong phòng!');
+      if (deck.length !== players.length) return alert(`Số lá bài (${deck.length}) phải bằng số người chơi (${players.length})!`);
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      players.forEach((p, idx) => {
+        p.roleId = deck[idx];
+        p.alive = true;
+        p.tags = [];
+        if (p.conn && p.conn.open) p.conn.send({ type: 'role', roleId: p.roleId });
+      });
+
+      // Ẩn khung cấu hình role và hiện nút mở lại
+      $('card-role-config').classList.add('hidden');
+      $('btn-show-config').classList.remove('hidden');
+
+      renderHostPlayers();
+      alert('Đã chia bài xong cho ' + players.length + ' người chơi! Khung chọn role đã được ẩn cho gọn.');
+    };
+
+    // ===== MỞ LẠI CẤU HÌNH BÀI =====
+    $('btn-show-config').onclick = () => {
+      $('card-role-config').classList.remove('hidden');
+      $('btn-show-config').classList.add('hidden');
+    };
+
+    // ===== RESET VÁN MỚI =====
+    $('btn-reset-game').onclick = () => {
+      if (!confirm('Bạn muốn reset để chơi ván mới? (Mọi người vẫn ở trong phòng)')) return;
+      players.forEach(p => {
+        p.roleId = null;
+        p.alive = true;
+        p.tags = [];
+        if (p.conn && p.conn.open) p.conn.send({ type: 'reset' });
+      });
+      $('host-notes').value = '';
+      isDay = false;
+      document.body.classList.remove('day-mode');
+      $('btn-toggle-phase').textContent = '🌙 Đang: Đêm';
+      players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay: false }); });
+
+      // Reset timer
+      clearInterval(timerInterval); timerInterval = null;
+      timerSec = 60; updateTimerUI();
+      $('btn-timer-start').textContent = '▶ Chạy';
+
+      // Hiện lại khung cấu hình bài
+      $('card-role-config').classList.remove('hidden');
+      $('btn-show-config').classList.add('hidden');
+
+      renderHostPlayers();
+    };
+
+    function renderHostPlayers() {
+      const wrap = $('host-players-list');
+      updateSummary();
+      if (players.length === 0) {
+        wrap.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Chưa có người chơi nào vào phòng...</p>';
+        return;
+      }
+      wrap.innerHTML = '';
+      players.forEach((p, idx) => {
+        const r = p.roleId ? getRole(p.roleId) : null;
+        const row = document.createElement('div');
+        row.className = 'player-row' + (p.alive ? '' : ' dead');
+        const badgeHtml = r && showRoles
+          ? `<button class="role-badge ${TEAM_INFO[r.team].badge}" data-role="${r.id}">${r.icon} ${r.name}</button>`
+          : (r ? `<span class="role-badge badge-villager">Đã ẩn</span>` : `<span style="font-size:0.78rem;color:var(--muted);">Chưa chia</span>`);
+        const tagsHtml = STATUS_TAGS.map(t =>
+          `<button class="tag-btn ${p.tags.includes(t) ? 'active' : ''}" data-idx="${idx}" data-tag="${t}">${t}</button>`
+        ).join('');
+        row.innerHTML = `
+          <div class="player-head">
+            <span class="player-name">${idx + 1}. ${p.name}</span>
+            <div class="btn-row">
+              ${badgeHtml}
+              <button class="btn-sm ${p.alive ? 'btn-danger' : 'btn-green'}" data-toggle="${idx}">${p.alive ? 'Loại' : 'Hồi sinh'}</button>
+            </div>
+          </div>
+          <div class="tags-row">${tagsHtml}</div>
+        `;
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.onclick = () => { players[btn.dataset.toggle].alive = !players[btn.dataset.toggle].alive; renderHostPlayers(); };
+      });
+      wrap.querySelectorAll('[data-tag]').forEach(btn => {
+        btn.onclick = () => {
+          const p = players[btn.dataset.idx];
+          const t = btn.dataset.tag;
+          p.tags = p.tags.includes(t) ? p.tags.filter(x => x !== t) : [...p.tags, t];
+          renderHostPlayers();
+        };
+      });
+      wrap.querySelectorAll('[data-role]').forEach(btn => {
+        btn.onclick = () => openHandbook(btn.dataset.role);
+      });
+    }
+
+    $('btn-toggle-roles').onclick = () => { showRoles = !showRoles; renderHostPlayers(); };
+    $('btn-toggle-phase').onclick = () => {
+      isDay = !isDay;
+      document.body.classList.toggle('day-mode', isDay);
+      $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
+      players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay }); });
+    };
+    $('btn-copy-code').onclick = () => navigator.clipboard.writeText(roomCode).then(() => alert('Đã copy mã: ' + roomCode));
+    $('btn-copy-link').onclick = () => {
+      const link = location.origin + location.pathname + '?room=' + roomCode;
+      navigator.clipboard.writeText(link).then(() => alert('Đã copy link mời: ' + link));
+    };
+    $('btn-leave-host').onclick = () => location.reload();
+    $('btn-leave-player').onclick = () => location.reload();
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      $('timer-display').textContent = `${m}:${s}`;
+    }
+    document.querySelectorAll('[data-time]').forEach(btn => {
+      btn.onclick = () => {
+        clearInterval(timerInterval); timerInterval = null;
+        $('btn-timer-start').textContent = '▶ Chạy';
+        timerSec = parseInt(btn.dataset.time, 10);
+        updateTimerUI();
+      };
+    });
+    $('btn-timer-start').onclick = () => {
+      if (timerInterval) {
+        clearInterval(timerInterval); timerInterval = null;
+        $('btn-timer-start').textContent = '▶ Chạy';
+      } else {
+        $('btn-timer-start').textContent = '⏸ Dừng';
+        timerInterval = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; $('btn-timer-start').textContent = '▶ Chạy'; }
+        }, 1000);
+      }
+    };
+    $('btn-timer-reset').onclick = () => {
+      clearInterval(timerInterval); timerInterval = null;
+      timerSec = 60; updateTimerUI();
+      $('btn-timer-start').textContent = '▶ Chạy';
+    };
+
+    function renderHandbook(focusId = null) {
+      const q = $('handbook-search').value.trim().toLowerCase();
+      const list = $('handbook-list');
+      list.innerHTML = '';
+      ROLES.filter(r => {
+        if (focusId) return r.id === focusId;
+        if (currentFilter !== 'all' && r.team !== currentFilter) return false;
+        return r.name.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q);
+      }).forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'handbook-card';
+        card.innerHTML = `
+          <h4>${r.icon} ${r.name} <span class="role-badge ${TEAM_INFO[r.team].badge}" style="margin-left:auto;">${TEAM_INFO[r.team].label}</span></h4>
+          <p>${r.desc}</p>
+          <div class="handbook-tip">💡 Mẹo Quản trò: ${r.tip}</div>
+        `;
+        list.appendChild(card);
+      });
+    }
+    function openHandbook(focusId = null) {
+      $('modal-handbook').classList.remove('hidden');
+      $('handbook-search').value = '';
+      renderHandbook(focusId);
+    }
+    $('btn-open-handbook').onclick = () => openHandbook();
+    $('btn-close-handbook').onclick = () => $('modal-handbook').classList.add('hidden');
+    $('modal-handbook').onclick = e => { if (e.target.id === 'modal-handbook') $('modal-handbook').classList.add('hidden'); };
+    $('handbook-search').oninput = () => renderHandbook();
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.onclick = () => { currentFilter = btn.dataset.filter; renderHandbook(); };
+    });
+  </script>
+</body>
+</html>
