@@ -395,6 +395,34 @@
       border-color: #fb7185;
     }
 
+    .tag-readonly {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(225, 29, 72, 0.28);
+      color: #fff;
+      border: 1px solid #fb7185;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .status-alive {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .status-dead {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
     .flip-wrap {
       perspective: 1000px;
       max-width: 320px;
@@ -522,7 +550,7 @@
       <p class="subtitle">Đêm Trăng Máu • Firebase Realtime (25 Vai Trò)</p>
     </div>
 
-    <!-- MÀN HÌNH CHÍNH (KHÔNG CẦN MÃ PHÒNG) -->
+    <!-- MÀN HÌNH CHÍNH -->
     <div id="screen-home" class="card">
       <label for="input-name">Tên hiển thị của bạn</label>
       <input id="input-name" type="text" placeholder="Ví dụ: Minh Tú, Huy, Lan..." maxlength="20" />
@@ -533,39 +561,38 @@
 
       <div class="divider">Dành cho Quản trò</div>
 
-      <button id="btn-create" class="btn-primary btn-block">👑 Vào bảng điều khiển Quản trò</button>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="btn-create" class="btn-primary btn-block">👑 Vào bảng điều khiển Quản trò (Cần mật khẩu)</button>
+        <button id="btn-cohost" class="btn-secondary btn-block">👀 Quản trò phụ (Chỉ xem)</button>
+      </div>
 
       <p id="home-status" class="status-bar ok">Sẵn sàng kết nối trên mọi mạng (Wi-Fi / 4G / 5G).</p>
-
-      <div style="text-align:center; margin-top: 10px;">
-        <button id="btn-open-admin-home" class="btn-secondary btn-sm" style="opacity:0.75;">🔒 Admin (Xóa room tổng)</button>
-      </div>
     </div>
 
-    <!-- MÀN HÌNH QUẢN TRÒ -->
+    <!-- MÀN HÌNH QUẢN TRÒ / QUẢN TRÒ PHỤ -->
     <div id="screen-host" class="hidden">
       <div class="card">
         <div class="room-top">
           <div>
-            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">TRẠNG THÁI SERVER</div>
-            <div class="room-status-title">🟢 Firebase Realtime Đã Kết Nối</div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;" id="host-mode-label">TRẠNG THÁI SERVER</div>
+            <div class="room-status-title" id="host-status-title">🟢 Firebase Realtime Đã Kết Nối</div>
           </div>
           <div class="btn-row">
-            <button id="btn-copy-link" class="btn-secondary btn-sm">🔗 Copy link gửi bạn bè</button>
+            <button id="btn-copy-link" class="btn-secondary btn-sm host-only">🔗 Copy link gửi bạn bè</button>
             <button id="btn-toggle-phase" class="btn-gold btn-sm">🌙 Đang: Đêm</button>
           </div>
         </div>
         <div class="btn-row" style="margin-top: 12px;">
           <button id="btn-open-handbook" class="btn-secondary btn-sm">📖 Sổ tay Role</button>
           <button id="btn-toggle-roles" class="btn-secondary btn-sm">👁️ Ẩn / Hiện vai trò</button>
-          <button id="btn-show-config" class="btn-secondary btn-sm hidden">⚙️ Mở lại cấu hình bài</button>
-          <button id="btn-reset-game" class="btn-gold btn-sm">🔄 Reset ván mới</button>
-          <button id="btn-open-admin-host" class="btn-danger btn-sm">🔒 Admin</button>
+          <button id="btn-show-config" class="btn-secondary btn-sm hidden host-only">⚙️ Mở lại cấu hình bài</button>
+          <button id="btn-reset-game" class="btn-gold btn-sm host-only">🔄 Reset ván mới</button>
+          <button id="btn-wipe-room" class="btn-danger btn-sm host-only">🗑️ Xóa sạch room tổng</button>
           <button id="btn-leave-host" class="btn-secondary btn-sm">Thoát</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card host-only">
         <div class="timer-box">
           <div id="timer-display" class="timer-display">01:00</div>
           <div class="btn-row">
@@ -579,8 +606,8 @@
         </div>
       </div>
 
-      <!-- Khung cấu hình bài (Tự động ẩn sau khi chia bài) -->
-      <div id="card-role-config" class="card">
+      <!-- Khung cấu hình bài (Tự động ẩn sau khi chia bài hoặc ở chế độ Quản trò phụ) -->
+      <div id="card-role-config" class="card host-only">
         <div class="card-title">
           <span>🃏 Cấu hình bài (25 vai trò)</span>
           <span id="role-count-summary" style="font-size:0.82rem;color:var(--gold);">0 bài / 0 người</span>
@@ -610,7 +637,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card host-only">
         <label for="host-notes">📝 Ghi chú riêng cho Quản trò</label>
         <textarea id="host-notes" rows="3" placeholder="Ghi nhanh ai được bảo vệ, ai bị soi, cặp đôi Cupid..."></textarea>
       </div>
@@ -675,18 +702,18 @@
     </div>
   </div>
 
-  <!-- MODAL ADMIN (XÓA ROOM TỔNG) -->
-  <div id="modal-admin" class="modal-backdrop hidden">
+  <!-- MODAL ĐĂNG NHẬP QUẢN TRÒ (PASS: 1204) -->
+  <div id="modal-host-login" class="modal-backdrop hidden">
     <div class="modal-box modal-box-sm">
       <div class="modal-header">
-        <h3 style="font-family:'Montserrat',sans-serif;font-size:1rem;">🔒 Quản trị Admin</h3>
-        <button id="btn-close-admin" class="btn-secondary btn-sm">✕</button>
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:1rem;">🔒 Xác thực Quản trò</h3>
+        <button id="btn-close-host-login" class="btn-secondary btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:0.84rem;color:var(--muted);">Nhập mật khẩu Admin để xóa sạch room tổng (kick toàn bộ người chơi đang treo và reset về ban đêm).</p>
-        <input id="input-admin-pass" type="password" inputmode="numeric" placeholder="Nhập mật khẩu Admin..." />
-        <button id="btn-admin-wipe" class="btn-primary btn-block">🗑️ Xóa sạch Room tổng</button>
-        <p id="admin-status" class="status-bar" style="margin-top:4px;"></p>
+        <p style="font-size:0.84rem;color:var(--muted);">Nhập mật khẩu để truy cập bảng điều khiển Quản trò.</p>
+        <input id="input-host-pass" type="password" inputmode="numeric" placeholder="Nhập mật khẩu Quản trò..." />
+        <button id="btn-host-login-submit" class="btn-primary btn-block">👑 Vào Quản trò</button>
+        <p id="host-login-status" class="status-bar" style="margin-top:4px;"></p>
       </div>
     </div>
   </div>
@@ -694,7 +721,7 @@
   <script>
     // Link Firebase Realtime Database của bạn
     const DB_URL = 'https://test-3645e-default-rtdb.asia-southeast1.firebasedatabase.app/masoi_room';
-    const ADMIN_PASS = '1204';
+    const HOST_PASS = '1204';
 
     const ROLES = [
       // Phe Ma Sói (5)
@@ -742,6 +769,7 @@
     let roleCounts = {};
     let showRoles = true;
     let isDay = false;
+    let isReadOnly = false;
     let timerSec = 60;
     let timerInterval = null;
     let currentFilter = 'all';
@@ -763,6 +791,33 @@
     function showScreen(id) {
       ['screen-home', 'screen-host', 'screen-player'].forEach(s => $(s).classList.add('hidden'));
       $(id).classList.remove('hidden');
+    }
+
+    function applyHostModeUI() {
+      document.querySelectorAll('.host-only').forEach(el => {
+        if (isReadOnly) {
+          el.classList.add('hidden');
+        } else if (el.id !== 'btn-show-config') {
+          el.classList.remove('hidden');
+        }
+      });
+
+      const phaseBtn = $('btn-toggle-phase');
+      if (isReadOnly) {
+        $('host-mode-label').textContent = 'CHẾ ĐỘ QUAN SÁT';
+        $('host-status-title').textContent = '👀 Quản trò phụ (Chỉ xem)';
+        $('host-status-title').style.color = '#fcd34d';
+        phaseBtn.disabled = true;
+        phaseBtn.style.opacity = '0.85';
+        phaseBtn.style.cursor = 'default';
+      } else {
+        $('host-mode-label').textContent = 'TRẠNG THÁI SERVER';
+        $('host-status-title').textContent = '🟢 Firebase Realtime Đã Kết Nối';
+        $('host-status-title').style.color = 'var(--green)';
+        phaseBtn.disabled = false;
+        phaseBtn.style.opacity = '1';
+        phaseBtn.style.cursor = 'pointer';
+      }
     }
 
     // ===== FIREBASE REST HELPERS =====
@@ -797,33 +852,81 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
     }
 
-    // ===== ADMIN MODAL (PASS: 1204) =====
-    function openAdminModal() {
-      $('modal-admin').classList.remove('hidden');
-      $('input-admin-pass').value = '';
-      $('admin-status').textContent = '';
-      $('admin-status').className = 'status-bar';
-      setTimeout(() => $('input-admin-pass').focus(), 100);
-    }
+    // ===== XÁC THỰC MẬT KHẨU QUẢN TRÒ (1204) =====
+    $('btn-create').onclick = () => {
+      $('modal-host-login').classList.remove('hidden');
+      $('input-host-pass').value = '';
+      $('host-login-status').textContent = '';
+      $('host-login-status').className = 'status-bar';
+      setTimeout(() => $('input-host-pass').focus(), 100);
+    };
 
-    $('btn-open-admin-home').onclick = openAdminModal;
-    $('btn-open-admin-host').onclick = openAdminModal;
-    $('btn-close-admin').onclick = () => $('modal-admin').classList.add('hidden');
-    $('modal-admin').onclick = e => { if (e.target.id === 'modal-admin') $('modal-admin').classList.add('hidden'); };
+    $('btn-close-host-login').onclick = () => $('modal-host-login').classList.add('hidden');
+    $('modal-host-login').onclick = e => { if (e.target.id === 'modal-host-login') $('modal-host-login').classList.add('hidden'); };
 
-    $('btn-admin-wipe').onclick = async () => {
-      const pass = $('input-admin-pass').value.trim();
-      const statusEl = $('admin-status');
-      if (pass !== ADMIN_PASS) {
-        statusEl.textContent = '❌ Sai mật khẩu Admin!';
+    $('input-host-pass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('btn-host-login-submit').click();
+    });
+
+    $('btn-host-login-submit').onclick = async () => {
+      const pass = $('input-host-pass').value.trim();
+      const statusEl = $('host-login-status');
+      if (pass !== HOST_PASS) {
+        statusEl.textContent = '❌ Sai mật khẩu Quản trò!';
         statusEl.className = 'status-bar error';
         return;
       }
 
-      $('btn-admin-wipe').disabled = true;
-      statusEl.textContent = 'Đang xóa sạch room tổng...';
+      $('btn-host-login-submit').disabled = true;
+      statusEl.textContent = 'Đang kết nối tới Firebase...';
       statusEl.className = 'status-bar';
+      try {
+        isReadOnly = false;
+        const data = await fbGet('/phase');
+        isDay = !!data?.isDay;
+        document.body.classList.toggle('day-mode', isDay);
+        $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
+        $('modal-host-login').classList.add('hidden');
+        showScreen('screen-host');
+        applyHostModeUI();
+        renderRoleConfig();
+        await syncHost();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(syncHost, 2000);
+      } catch (e) {
+        statusEl.textContent = 'Lỗi kết nối Firebase: ' + e.message;
+        statusEl.className = 'status-bar error';
+      } finally {
+        $('btn-host-login-submit').disabled = false;
+      }
+    };
 
+    // ===== VÀO CHẾ ĐỘ QUẢN TRÒ PHỤ (CHỈ XEM) =====
+    $('btn-cohost').onclick = async () => {
+      $('btn-cohost').disabled = true;
+      setStatus('Đang mở chế độ Quản trò phụ (Chỉ xem)...');
+      try {
+        isReadOnly = true;
+        const data = await fbGet('/phase');
+        isDay = !!data?.isDay;
+        document.body.classList.toggle('day-mode', isDay);
+        $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
+        showScreen('screen-host');
+        applyHostModeUI();
+        await syncHost();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(syncHost, 2000);
+      } catch (e) {
+        setStatus('Lỗi kết nối Firebase: ' + e.message, 'error');
+      } finally {
+        $('btn-cohost').disabled = false;
+      }
+    };
+
+    // ===== XÓA SẠCH ROOM TỔNG (TRONG MÀN HÌNH QUẢN TRÒ) =====
+    $('btn-wipe-room').onclick = async () => {
+      if (isReadOnly) return;
+      if (!confirm('Xóa sạch toàn bộ room tổng? (Kick tất cả người chơi đang treo và reset về ban đêm)')) return;
       try {
         await fbDelete('');
         playersMap = {};
@@ -831,48 +934,31 @@
         isDay = false;
         document.body.classList.remove('day-mode');
         $('btn-toggle-phase').textContent = '🌙 Đang: Đêm';
-        if ($('host-notes')) $('host-notes').value = '';
-        if (!$('screen-host').classList.contains('hidden')) {
-          $('card-role-config').classList.remove('hidden');
-          $('btn-show-config').classList.add('hidden');
-          renderHostPlayers();
-        }
-        statusEl.textContent = '✅ Đã xóa sạch toàn bộ room tổng!';
-        statusEl.className = 'status-bar ok';
-        setStatus('Admin đã xóa sạch room tổng. Có thể chơi mới!', 'ok');
+        $('host-notes').value = '';
+        clearInterval(timerInterval); timerInterval = null;
+        timerSec = 60; updateTimerUI();
+        $('btn-timer-start').textContent = '▶ Chạy';
+        $('card-role-config').classList.remove('hidden');
+        $('btn-show-config').classList.add('hidden');
+        renderHostPlayers();
+        alert('✅ Đã xóa sạch room tổng!');
       } catch (e) {
-        statusEl.textContent = 'Lỗi xóa room: ' + e.message;
-        statusEl.className = 'status-bar error';
-      } finally {
-        $('btn-admin-wipe').disabled = false;
-      }
-    };
-
-    // ===== HOST =====
-    $('btn-create').onclick = async () => {
-      $('btn-create').disabled = true;
-      setStatus('Đang kết nối tới Firebase...');
-      try {
-        const data = await fbGet('/phase');
-        isDay = !!data?.isDay;
-        document.body.classList.toggle('day-mode', isDay);
-        $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
-        showScreen('screen-host');
-        renderRoleConfig();
-        await syncHost();
-        clearInterval(pollTimer);
-        pollTimer = setInterval(syncHost, 2000);
-      } catch (e) {
-        setStatus('Lỗi kết nối Firebase: ' + e.message + '. Kiểm tra lại Rules (test mode)!', 'error');
-      } finally {
-        $('btn-create').disabled = false;
+        alert('Lỗi xóa room: ' + e.message);
       }
     };
 
     async function syncHost() {
       try {
-        const data = await fbGet('/players');
+        const [data, phase] = await Promise.all([
+          fbGet('/players'),
+          isReadOnly ? fbGet('/phase') : Promise.resolve(null)
+        ]);
         playersMap = data || {};
+        if (isReadOnly && phase !== null) {
+          isDay = !!phase?.isDay;
+          document.body.classList.toggle('day-mode', isDay);
+          $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
+        }
         renderHostPlayers();
       } catch (e) {}
     }
@@ -1001,6 +1087,7 @@
 
     // ===== CHIA BÀI =====
     $('btn-deal').onclick = async () => {
+      if (isReadOnly) return;
       const ids = Object.keys(playersMap);
       const deck = [];
       ROLES.forEach(r => {
@@ -1030,12 +1117,14 @@
     };
 
     $('btn-show-config').onclick = () => {
+      if (isReadOnly) return;
       $('card-role-config').classList.remove('hidden');
       $('btn-show-config').classList.add('hidden');
     };
 
     // ===== RESET VÁN MỚI =====
     $('btn-reset-game').onclick = async () => {
+      if (isReadOnly) return;
       if (!confirm('Reset để chơi ván mới? (Mọi người vẫn ở trong phòng)')) return;
       const updates = {};
       Object.keys(playersMap).forEach(id => {
@@ -1076,52 +1165,62 @@
         const badgeHtml = r && showRoles
           ? `<button class="role-badge ${TEAM_INFO[r.team].badge}" data-role="${r.id}">${r.icon} ${r.name}</button>`
           : (r ? `<span class="role-badge badge-villager">Đã ẩn</span>` : `<span style="font-size:0.78rem;color:var(--muted);">Chưa chia</span>`);
-        const tagsHtml = STATUS_TAGS.map(t =>
-          `<button class="tag-btn ${tags.includes(t) ? 'active' : ''}" data-pid="${id}" data-tag="${t}">${t}</button>`
-        ).join('');
+
+        const actionHtml = isReadOnly
+          ? `<span class="status-pill ${alive ? 'status-alive' : 'status-dead'}">${alive ? 'Còn sống' : 'Đã loại'}</span>`
+          : `<button class="btn-sm ${alive ? 'btn-danger' : 'btn-green'}" data-toggle="${id}">${alive ? 'Loại' : 'Hồi sinh'}</button>
+             <button class="btn-sm btn-secondary" data-kick="${id}" title="Xóa khỏi phòng">✕</button>`;
+
+        const tagsHtml = isReadOnly
+          ? tags.map(t => `<span class="tag-readonly">${t}</span>`).join('')
+          : STATUS_TAGS.map(t =>
+              `<button class="tag-btn ${tags.includes(t) ? 'active' : ''}" data-pid="${id}" data-tag="${t}">${t}</button>`
+            ).join('');
 
         row.innerHTML = `
           <div class="player-head">
             <span class="player-name">${idx + 1}. ${p.name || 'Ẩn danh'}</span>
             <div class="btn-row">
               ${badgeHtml}
-              <button class="btn-sm ${alive ? 'btn-danger' : 'btn-green'}" data-toggle="${id}">${alive ? 'Loại' : 'Hồi sinh'}</button>
-              <button class="btn-sm btn-secondary" data-kick="${id}" title="Xóa khỏi phòng">✕</button>
+              ${actionHtml}
             </div>
           </div>
-          <div class="tags-row">${tagsHtml}</div>
+          ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ''}
         `;
         wrap.appendChild(row);
       });
 
-      wrap.querySelectorAll('[data-toggle]').forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.toggle;
-          const next = playersMap[id].alive === false;
-          playersMap[id].alive = next;
-          renderHostPlayers();
-          await fbPatch(`/players/${id}`, { alive: next });
-        };
-      });
-      wrap.querySelectorAll('[data-kick]').forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.kick;
-          delete playersMap[id];
-          renderHostPlayers();
-          await fbDelete(`/players/${id}`);
-        };
-      });
-      wrap.querySelectorAll('[data-tag]').forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.pid;
-          const t = btn.dataset.tag;
-          const cur = Array.isArray(playersMap[id].tags) ? playersMap[id].tags : [];
-          const next = cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t];
-          playersMap[id].tags = next;
-          renderHostPlayers();
-          await fbPatch(`/players/${id}`, { tags: next });
-        };
-      });
+      if (!isReadOnly) {
+        wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.toggle;
+            const next = playersMap[id].alive === false;
+            playersMap[id].alive = next;
+            renderHostPlayers();
+            await fbPatch(`/players/${id}`, { alive: next });
+          };
+        });
+        wrap.querySelectorAll('[data-kick]').forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.kick;
+            delete playersMap[id];
+            renderHostPlayers();
+            await fbDelete(`/players/${id}`);
+          };
+        });
+        wrap.querySelectorAll('[data-tag]').forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.pid;
+            const t = btn.dataset.tag;
+            const cur = Array.isArray(playersMap[id].tags) ? playersMap[id].tags : [];
+            const next = cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t];
+            playersMap[id].tags = next;
+            renderHostPlayers();
+            await fbPatch(`/players/${id}`, { tags: next });
+          };
+        });
+      }
+
       wrap.querySelectorAll('[data-role]').forEach(btn => {
         btn.onclick = () => openHandbook(btn.dataset.role);
       });
@@ -1129,6 +1228,7 @@
 
     $('btn-toggle-roles').onclick = () => { showRoles = !showRoles; renderHostPlayers(); };
     $('btn-toggle-phase').onclick = async () => {
+      if (isReadOnly) return;
       isDay = !isDay;
       document.body.classList.toggle('day-mode', isDay);
       $('btn-toggle-phase').textContent = isDay ? '☀️ Đang: Ngày' : '🌙 Đang: Đêm';
