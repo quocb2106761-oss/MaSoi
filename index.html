@@ -556,7 +556,7 @@
         <button id="btn-join" class="btn-gold">🐺 Vào phòng</button>
       </div>
 
-      <p id="home-status" class="status-bar">Mở bằng Chrome (Android) hoặc Safari (iPhone) để kết nối ổn định nhất.</p>
+      <p id="home-status" class="status-bar">Mở bằng Chrome (Android) hoặc Safari (iPhone). Tránh mở trực tiếp trong Zalo/Messenger.</p>
     </div>
 
     <!-- MÀN HÌNH QUẢN TRÒ -->
@@ -698,7 +698,22 @@
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' }
+          { urls: 'stun:global.stun.twilio.com:3478' },
+          {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          }
         ]
       }
     };
@@ -839,9 +854,9 @@
       const timeout = setTimeout(() => {
         if ($('screen-player').classList.contains('hidden')) {
           $('btn-join').disabled = false;
-          setStatus('Hết thời gian kết nối. Kiểm tra mã phòng hoặc thử cùng 1 Wi-Fi!', 'error');
+          setStatus('Hết thời gian kết nối. Kiểm tra mã phòng hoặc mở bằng Chrome/Safari!', 'error');
         }
-      }, 12000);
+      }, 15000);
 
       peer.on('open', () => {
         hostConn = peer.connect('MASOI-' + roomCode, { reliable: true });
@@ -972,7 +987,6 @@
         if (p.conn && p.conn.open) p.conn.send({ type: 'role', roleId: p.roleId });
       });
 
-      // Ẩn khung cấu hình role và hiện nút mở lại
       $('card-role-config').classList.add('hidden');
       $('btn-show-config').classList.remove('hidden');
 
@@ -980,7 +994,6 @@
       alert('Đã chia bài xong cho ' + players.length + ' người chơi! Khung chọn role đã được ẩn cho gọn.');
     };
 
-    // ===== MỞ LẠI CẤU HÌNH BÀI =====
     $('btn-show-config').onclick = () => {
       $('card-role-config').classList.remove('hidden');
       $('btn-show-config').classList.add('hidden');
@@ -1001,12 +1014,10 @@
       $('btn-toggle-phase').textContent = '🌙 Đang: Đêm';
       players.forEach(p => { if (p.conn && p.conn.open) p.conn.send({ type: 'phase', isDay: false }); });
 
-      // Reset timer
       clearInterval(timerInterval); timerInterval = null;
       timerSec = 60; updateTimerUI();
       $('btn-timer-start').textContent = '▶ Chạy';
 
-      // Hiện lại khung cấu hình bài
       $('card-role-config').classList.remove('hidden');
       $('btn-show-config').classList.add('hidden');
 
